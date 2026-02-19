@@ -7,6 +7,7 @@ import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Applies BYSETPOS rules to <code>dates</code>. Valid positions are from 1 to the size of the date list. Invalid
@@ -31,15 +32,17 @@ public class BySetPosRule<T extends Temporal> implements Transformer<List<T>> {
         // sort the list before processing..
         dates.sort(ONSET_COMPARATOR);
 
+        List<T> uniqueDates = dates.stream().distinct().collect(Collectors.toList());
+
         final List<T> setPosDates = new ArrayList<>();
-        final int size = dates.size();
+        final int size = uniqueDates.size();
         for (final int setPos : setPosList) {
             if (setPos > 0 && setPos <= size) {
-                setPosDates.add(dates.get(setPos - 1));
+                setPosDates.add(uniqueDates.get(setPos - 1));
             } else if (setPos < 0 && setPos >= -size) {
-                setPosDates.add(dates.get(size + setPos));
+                setPosDates.add(uniqueDates.get(size + setPos));
             }
         }
-        return setPosDates;
+        return setPosDates.stream().distinct().collect(Collectors.toList());
     }
 }
